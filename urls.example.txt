@@ -1,0 +1,6 @@
+# One download URL per line, no blank lines and no comment lines.
+# The optional '#filename' part sets the saved filename and the resume marker.
+
+https://example.com/files/bigfile.part001.bin#bigfile.part001.bin
+https://example.com/files/bigfile.part002.bin#bigfile.part002.bin
+https://example.com/files/bigfile.part003.bin#bigfile.part003.bin

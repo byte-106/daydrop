@@ -2,6 +2,8 @@
 
 **One small drop of data per day.**
 
+**Repo:** https://github.com/byte-106/daydrop
+
 A silent, boot-time downloader that grabs a **small fixed number of files per login**, sequentially, with resumable downloads, a live log, and a desktop notification when each file finishes.
 
 It was built for slow/capped connections: instead of hammering your line for hours (or seeding a torrent), it downloads e.g. 2 × 500 MiB per restart and then gets out of the way.
@@ -21,7 +23,7 @@ It was built for slow/capped connections: instead of hammering your line for hou
 ## Quick start
 
 ```bash
-git clone <your-repo-url> daydrop
+git clone https://github.com/byte-106/daydrop.git daydrop
 cd daydrop
 
 cp urls.example.txt urls.txt
@@ -38,9 +40,9 @@ That's it. On each login the timer waits ~90 seconds, then the downloader runs q
 To watch progress:
 
 ```bash
-cat ~/Work/daydrop/IGTA5.txt
+cat IGTA5.txt
 # or live:
-watch -n 2 cat ~/Work/daydrop/IGTA5.txt
+watch -n 2 cat IGTA5.txt
 ```
 
 ## URL format

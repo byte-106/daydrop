@@ -14,6 +14,7 @@ It was built for slow/capped connections: instead of hammering your line for hou
 - Downloads `PARTS_PER_BOOT` files per boot/login (default: 2), one after another.
 - **Always exits 0** — crashes, signals, DNS failures and bad files are logged, not propagated.
 - Uses `curl -C -` for resume; keeps the `.part` file if a download is interrupted.
+- Retries transient network errors up to 3 times, refreshing cookies between attempts.
 - Live log (`IGTA5.txt`) refreshed every 2 seconds with size and speed-friendly progress.
 - Desktop notification per completed file.
 - Automatically disables its own timer/service after the last file.

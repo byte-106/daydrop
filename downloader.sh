@@ -141,7 +141,8 @@ resolve_url() {
   base=$BASE_URL
   [[ -z "$base" ]] && base=$(printf '%s' "$url" | sed -E 's#^(https?://[^/]+).*#\1#')
 
-  page=$(curl -sS -L --compressed --http1.1 --max-time 90 -b "$COOKIE_JAR" -A "$UA" \
+  page=$(curl -sS -L --compressed --http1.1 --connect-timeout 15 --max-time 60 \
+    --retry 3 --retry-delay 3 --retry-all-errors -b "$COOKIE_JAR" -A "$UA" \
     -H 'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' \
     -H 'Accept-Language: en-US,en;q=0.9' \
     -H 'Sec-Fetch-Dest: document' -H 'Sec-Fetch-Mode: navigate' \
@@ -153,7 +154,8 @@ resolve_url() {
   post=${hx#hx-post=\"}; post=${post%\"}
 
   hdr="$WORK_DIR/.go.headers"
-  code=$(curl -sS --compressed --http1.1 --max-time 90 -X POST -b "$COOKIE_JAR" -A "$UA" \
+  code=$(curl -sS --compressed --http1.1 --connect-timeout 15 --max-time 60 \
+    --retry 3 --retry-delay 3 --retry-all-errors -X POST -b "$COOKIE_JAR" -A "$UA" \
     -H 'Accept: */*' -H 'Accept-Language: en-US,en;q=0.9' \
     -H 'HX-Request: true' -H "Referer: ${url%%#*}" \
     -D "$hdr" -o /dev/null -w '%{http_code}' "$base$post") || return 3
@@ -209,7 +211,7 @@ main() {
   fi
   add_event "Boot started, resuming after $done_count/$TOTAL files"
 
-  local first_url line url name dl rc tmp
+  local first_url line url name dl rc tmp attempt
   first_url=$(awk '!/^[[:space:]]*(#|$)/ { print; exit }' "$URLS_FILE" 2>/dev/null)
   [[ -z "$DNS_HOST" ]] && DNS_HOST=$(url_host "$first_url")
   if ! wait_for_network "$DNS_HOST"; then
@@ -236,11 +238,19 @@ main() {
     [[ -z "$name" ]] && name=$(basename "${url%%#*}")
 
     add_event "START $name"
-    dl=$(resolve_url "$url"); rc=$?
-    if (( rc != 0 )) && [[ "$MODE" != "direct" ]]; then
-      refresh_cookie "$url" || true
+    dl=""
+    for attempt in 1 2 3; do
       dl=$(resolve_url "$url"); rc=$?
-    fi
+      (( rc == 0 )) && break
+      if (( attempt < 3 )) && [[ "$MODE" != "direct" ]]; then
+        add_event "Retry $attempt/3 for $name (code $rc)"
+        refresh_cookie "$url" || true
+        /usr/bin/sleep 5
+      elif (( attempt < 3 )); then
+        add_event "Retry $attempt/3 for $name (code $rc)"
+        /usr/bin/sleep 5
+      fi
+    done
     if (( rc != 0 )); then
       add_event "ERROR: could not resolve $name (code $rc)"
       notify "Could not resolve $name"
